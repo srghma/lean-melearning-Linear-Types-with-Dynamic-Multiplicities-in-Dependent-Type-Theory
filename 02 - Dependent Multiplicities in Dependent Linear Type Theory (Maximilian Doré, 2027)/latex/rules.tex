@@ -1,0 +1,686 @@
+\newcommand{\RULEityp}{
+  \inferrule*[]{ \isof[\Gamma]{A \gtyp} }{ \isof[\Gamma]{A \ityp} }
+}
+
+\newcommand{\RULEboolform}{
+  \inferrule*[]{  }{ \isof[\Gamma]{\Bool \ityp} }
+}
+
+\newcommand{\RULEboolintro}{
+  \inferrule*[Right=$\Bool$I$_\true$/$\Bool$I$_\false$]{  }{ \isof[\Gamma].{\true , \false}:{\Bool} }
+}
+
+\newcommand{\RULEboolelim}{
+  % \mprset{sep=.5em}
+  % \isof[\Gamma \ctxtsep \isof.x:\Bool ]{\tyapp{C}{x} \ityp } \\
+  \inferrule*[Right=$\Bool$E]
+  {
+    \isof[\Gamma].b:{\Bool} \\
+    \isof[\Gamma].c_0:{\tyapp{C}{\true}} \\
+    \isof[\Gamma].c_1:{\tyapp{C}{\false}}
+  }
+  { \isof[\Gamma].{\elimBool{b}{c_0}{c_1}}:{\tyapp{C}{b}} }
+}
+
+
+
+
+\newcommand{\RULEfunintro}{
+  \inferrule*[Right=$\to$I]{
+    \isof[\Gamma \ctxtsep \isof.x:A ] . b : {\tyapp{B}{x}}
+  }{
+    \isof[\Gamma]. \fun{x}{b} : {\Fun[x]{A}{\tyapp{B}{x}}}
+  }
+}
+
+
+\newcommand{\RULEsigmaelim}{
+  \inferrule*[Right=$\times$E]{
+    \isof[\Gamma] . p : {\Pair[x]{A}{\tyapp{B}{x}}} \\
+    \isof[\Gamma \ctxtsep \isof.a:A \ctxtsep \isof.b:{\tyapp{B}{x}} ] . c : {\tyapp{C}{\pair{x}{y}}}
+  }{
+    \isof[\Gamma]. ELIM : {\tyapp{C}{p}}
+  }
+}
+
+\newcommand{\RULEWform}{
+  \inferrule*[Left=$\tyapp{B}{x}$\text{fin.},Right=$\mathcal{W}$F]{
+    \isof[\Gamma]{A \ityp } \\
+    \isof[\Gamma \ctxtsep \isof.x:A ]{\tyapp{B}{x} \ityp }
+  }{
+    \isof[\Gamma]{\W[x]{A}{\tyapp{B}{x}} \ityp}
+  }
+}
+
+
+\newcommand{\RULEWintro}{
+  \inferrule*[Right=$\mathcal{W}$I]{
+    \isof[\Gamma].a:{A} \\
+    \isof[\Gamma].f:{ \Fun{\tyapp{B}{a}}{\W[x]{A}{\tyapp{B}{x} }} }
+  }{
+    \isof[\Gamma].{\sup{a}{f}}:{\W[x]{A}{\tyapp{B}{x} }}
+  }
+}
+
+\newcommand{\RULEWelim}{
+  \inferrule*[Right=$\mathcal{W}$E]{
+    \isof[\Gamma].p:{\W[x]{A}{\tyapp{B}{x}} } \\
+    \isof[\Gamma \ctxtsep \isof.x:{A}
+                 \ctxtsep \isof.f:{ \Fun{\tyapp{B}{x}}{ \W[x]{A}{\tyapp{B}{x} } }}
+                 \ctxtsep \isof.c:{ \Fun[y]{\tyapp{B}{a}}{\tyapp{C}{ \app{f}{y} }}} ]
+                 .h: { \tyapp{C}{\sup{a}{f}} }
+  }{
+    \isof[\Gamma].{\elimW{w}{h}}:{\tyapp{C}{w}}
+  }
+}
+
+
+
+\newcommand{\RULEsplyityp}{
+  \inferrule*[Right=$\sply$]{ }{ \isof[\Gamma]{\sply \isityp} }
+}
+\newcommand{\RULEltypityp}{
+  \inferrule*[Right=$\ltyp$]{ }{ \isof[\Gamma]{\ltyp \isityp} }
+}
+
+\newcommand{\RULEsplysubst}{
+  \inferrule*[Right=Sb$_\sply$]{
+    \isof[\Gamma'].\gamma:\Gamma \\
+    \isof[\Gamma]{\Delta \issply}
+  }{ \isof[\Gamma']{ \subst{\Delta}{\gamma} \issply} }
+}
+
+\newcommand{\RULEltypsubst}{
+  \inferrule*[Right=Sb$_\ltyp$]{
+    \isof[\Gamma'].\gamma:\Gamma \\
+    \isof[\Gamma]{A \isltyp}
+  }{ \isof[\Gamma']{ \subst{A}{\gamma} \isltyp} }
+}
+
+\newcommand{\RULEltmsubst}{
+  \inferrule*[Right=Sb]{
+    \isof[\Gamma'].\gamma:\Gamma \\
+    \isof< \Delta >.a:A
+  }{ \isof< \subst{\Delta}{\gamma} >.{\subst{a}{\gamma}}:{ \subst{A}{\gamma} } }
+}
+
+
+\newcommand{\RULEsplyconv}{
+  \inferrule*[Right=$\sply$Conv]{
+    \isof<\Delta>.a:A \\
+    \isof[\Gamma]{\Eq{\sply}{\Delta}{\Delta'}} }
+  { \isof<\Delta' >.a:A
+  }
+}
+
+\newcommand{\RULEemptysply}{
+  \inferrule*[Right=$\di\sply$]{ }{ \isof[\Gamma]{\di \issply} }
+}
+
+\newcommand{\RULEbangsply}{
+  \inferrule*[Right=$!\sply$]{
+    \isof[\Gamma ]{ \Delta \issply }
+  }{
+    \isof[\Gamma]{ ! \Delta \issply }
+  }
+  TODO ALSO FOR LTYP?
+}
+
+\newcommand{\RULEbangleft}{
+  \inferrule*[Right=$!$L]{
+    \isof<\Delta \splysep \isof.x:A>.b:B
+  }{
+    \isof<\Delta \splysep{} \isof.x:{!A} >.b:B
+  }
+}
+
+\newcommand{\RULEbangright}{
+  \inferrule*[Right=$!$R]{
+    \isof< {! \Delta} >.a:A
+  }{
+    \isof< {! \Delta} >.a:{!A}
+  }
+}
+
+
+\newcommand{\RULEbangwk}{
+  \inferrule*[Right=$!$Wk]{
+    \isof<\Delta>.b:B
+  }{
+    \isof<\Delta \splysep \isof.x:{!A}>.b:B
+  }
+}
+
+\newcommand{\RULEbangcontr}{
+  \inferrule*[Right=$!$Cn]{
+    \isof<\Delta \splysep \isof.x:{!A} \splysep \isof.x:{!A}>.b:B
+  }{
+    \isof<\Delta \splysep \isof.x:{!A}>.b:B
+  }
+}
+
+
+
+\newcommand{\RULEbangfunintro}{
+  \inferrule*[Right=$!\!\!\multimap$I]{ % , Left=$x \notin fv(\Delta_0)$
+    \isof[\Gamma]{\Delta \issply} \\
+    \isof<\Delta \splysep\ !(\isof.x:A)  > . b : {\tyapp{B}{x}}
+  }{
+    \isof<\Delta> . \bangfun{x}{b} : {\Bangfun[x]{A}{\tyapp{B}{x}}}
+  }
+}
+
+\newcommand{\RULEbangfunapp}{
+  \inferrule*[Right=$!\!\!\multimap$E]{
+    \isof<\Delta_0> . f : {\Bangfun[x]{A}{\tyapp{B}{x}}} \\
+    \isof<\Delta_1> . a : A
+  }{
+    \isof<\Delta_0 \splysep\ !\Delta_1>. \natapp{f}{a} : {\tyapp{B}{a}}
+  }
+}
+
+
+% \newcommand{\RULEextsply}{
+%   \inferrule*[]{
+%     \isof[\Gamma] . a : {A} \\
+%     \isof[\Gamma]{\Delta \sply }
+%   }{ \isof[\Gamma]{\Delta \splysep \isof.a:{A} \sply} }
+% }
+\newcommand{\RULEvarsply}{%
+  \inferrule*[Right=$\lino{\textsc{Var}}\sply$]{%
+    \isof[\Gamma]{A \isltyp}
+  }{%
+    \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}} ]{\isof.x:A \issply}
+  }%
+}
+
+\newcommand{\RULEjoinsply}{
+  \inferrule*[Right=$\splysep\!\sply$]{
+    \isof[\Gamma]{\Delta_0 \issply } \\
+    \isof[\Gamma]{\Delta_1 \issply }
+  }{ \isof[\Gamma]{\Delta_0 \splysep \Delta_1 \issply} }
+}
+
+% \newcommand{\RULEtermsply}{%
+%   \inferrule*[]{%
+%     \isof[\Gamma]{\Delta \sply} \\
+%     \isof[\Gamma]{A \ltyp} \\
+%     \isof<\Delta>.a:{A}
+%   }{%
+%     \isof[\Gamma]{\isof.a:A \sply}
+%   }%
+% }
+
+% \newcommand{\RULEnatsplyhom}{
+%   \inferrule*[Right=$\hat$]
+%   { \isof<\Delta \splysep \Delta_1 >.a:A }
+%   { \isof<\Delta_1 \splysep \Delta_0 >.a:A }
+% }
+
+
+\newcommand{\RULEnatsply}{
+  \inferrule*[]{
+    \isof[\Gamma]{\Delta \sply } \\
+    \isof[\Gamma].m:\Nat
+  }{ \isof[\Gamma]{ \expsply{\Delta}{m} \sply} }
+}
+
+\newcommand{\RULEnatsplyempty}{
+  \inferrule*[]{
+  }{ \isof[\Gamma]{\expsply{\di}{m} = \di} }
+}
+
+\newcommand{\RULEnatsplyjoin}{
+  \inferrule*[]{
+  }{ \isof[\Gamma]{\expsply{(\Delta_0 \splysep \Delta_1)}{m} = \expsply{\Delta_0}{m} \splysep \expsply{\Delta_1}{m}} }
+}
+
+\newcommand{\RULEnatsplymult}{
+  \inferrule*[]{
+  }{ \isof[\Gamma]{\expsply{(\expsply{\Delta}{m})}{n} = \expsply{\Delta}{(m \cdot n)}}  }
+}
+
+\newcommand{\RULEnatsplyzero}{
+  \inferrule*[]{
+  }{ \isof[\Gamma]{\expsply{\Delta}{\zero} = \di} }
+}
+
+\newcommand{\RULEnatsplysucc}{
+  \inferrule*[]{
+  }{ \isof[\Gamma]{\expsply{\Delta}{(1 + m)} = \Delta \splysep \expsply{\Delta}{m}} }
+}
+
+
+\newcommand{\RULEltyp}{
+  \inferrule*[Right=$\iota\gtyp$]{ \isof[\Gamma]{A \isgtyp} }{ \isof[\Gamma]{A \isltyp} }
+}
+
+
+
+
+\newcommand{\RULElvar}{%
+  \inferrule*[Right=$\lino{\textsc{Var}}$]{%
+    \isof[\Gamma]{A \isltyp}
+  }{%
+    \isof<\isof.x:A>{\isof.x:A}
+  }%
+}
+
+\newcommand{\RULElvarsubst}{%
+  \inferrule*[Right=$\lino{\textsc{Var}}$Sb]{%
+    \isof[\Gamma'].\gamma:\Gamma \\
+    \isof[\Gamma]{A \isltyp}
+  }{%
+    \isof<\isof.{\subst{x}{\gamma}}:{\subst{A}{\gamma}}>{\isof.{\subst{x}{\gamma}}:{\subst{A}{\gamma}}}
+  }%
+}
+
+\newcommand{\RULEexchange}{
+  \inferrule*[Right=Exch]
+  { \isof<\Delta_0 \splysep \Delta_1 >.a:A }
+  { \isof<\Delta_1 \splysep \Delta_0 >.a:A }
+}
+
+
+
+
+\newcommand{\RULEemptyoform}{
+  \inferrule*[Right=$\Emptyo$F]{  }{ \isof[\Gamma]{\Emptyo \isltyp} }
+}
+
+\newcommand{\RULEemptyoelim}{
+  \inferrule*[Right=$\Emptyo$E]{
+    % \isof[\Gamma \ctxtsep \isof.e:\Empty ]{C \isltyp} \\
+    \isof<\Delta>.e:{\Emptyo}
+  }{ \isof<\Delta>.{ \elimEmptyo{e} }:{ \tyapp{C}{e}} }
+}
+
+\newcommand{\RULEunitoform}{
+  \inferrule*[Right=$\Unito$F]{  }{ \isof[\Gamma]{\Unito \isltyp} }
+}
+
+\newcommand{\RULEunitointro}{
+  \inferrule*[Right=$\Unito$I]{  }{ \isof<\di>.{\tto}:{\Unito} }
+}
+
+\newcommand{\RULEunitoelim}{
+  \inferrule*[Right=$\Unito$E]{
+    % \isof[\Gamma \ctxtsep \isof.t:\Unit ]{C \isltyp} \\
+    \isof<\Delta_0>.t:{\Unito} \\
+    \isof<\Delta_1>.c:{\tyapp{C}{\tto}}
+  }{ \isof<\Delta_0 \splysep \Delta_1>.{ \elimUnito{t}{c} }:{\tyapp{C}{t}} }
+}
+
+
+
+\newcommand{\RULEoboolform}{
+  \inferrule*[Right=$\Boolo$F]{  }{ \isof[\Gamma]{\Boolo \isltyp} }
+}
+
+\newcommand{\RULEoboolintro}{
+  % \inferrule*[Right=$\Boolo$I]{ \isof[\Gamma].b:\Bool }{ \isof[\diamond].{b}:{\Boolo} }
+  \inferrule*[Right=$\Boolo$I]{  }{ \isof<\diamond>.{\true, \false}:{\Boolo} }
+}
+
+\newcommand{\RULEoboolelim}{
+  \inferrule*[Right=$\Boolo$E]
+  {
+    % \isof[\Gamma].b:{\Bool} \\
+    \isof<\Delta>.b:{\Boolo} \\
+    \isof<\Delta_0>.c_0:{\tyapp{C}{\true}} \\
+    \isof<\Delta_1>.c_1:{\tyapp{C}{\false}}
+  }{ \isof<\Delta \splysep \expsply{\Delta_0}{\booltonat{b}} \splysep \expsply{\Delta_1}{\booltonat{\neg b}}>.{\elimBool{b}{c_0}{c_1}}:{\tyapp{C}{b}} }
+}
+
+
+
+\newcommand{\RULEnatfunform}{
+  \inferrule*[Right=$\multimap$F]{
+    \isof[\Gamma]{A \isltyp} \\
+    \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}}]{\tyapp{B}{x} \isltyp} \\
+    \isof[\Gamma].m:{\Nat}
+  }{
+    \isof[\Gamma]{ \Natfun[x]{A}[m]{\tyapp{B}{x}} \isltyp }
+  }
+}
+
+\newcommand{\RULEnatfunintro}{
+  \inferrule*[Right=$\multimap$I]{ % , Left=$x \notin fv(\Delta_0)$
+    % \isof[\Gamma].m:{\Nat} \\
+    \isof[\Gamma]{\Delta \issply} \\
+    \isof<\Delta \splysep \isof.x:A[m] > . b : {\tyapp{B}{x}}
+  }{
+    \isof<\Delta> . \natfun{x}[m]{b} : {\Natfun[x]{A}[m]{\tyapp{B}{x}}}
+  }
+}
+
+\newcommand{\RULEnatfunapp}{
+  \inferrule*[Right=$\multimap$E]{
+    % \isof[\Gamma].m:{\Nat} \\
+    \isof<\Delta_0> . f : {\Natfun[x]{A}[m]{\tyapp{B}{x}}} \\
+    \isof<\Delta_1> . a : A
+  }{
+    \isof<\Delta_0 \splysep \expsply{\Delta_1}{m}>. \natapp{f}{a} : {\tyapp{B}{a}}
+  }
+}
+
+\newcommand{\RULEnatfuncomp}{
+  \inferrule*[Right=$\multimap\!\!\beta$]{
+    % \isof[\Gamma].m:{\Nat} \\
+    % \isof[\Gamma]{\Delta_0 \issply} \\
+    \isof<\Delta_0 \splysep \isof.x:A[m] > . {b} : {\tyapp{B}{x}} \\
+    \isof<\Delta_1>.a:A
+  }{
+    \isof<\Delta_0 \splysep \expsply{\Delta_1}{m}> .
+    {\natapp{(\natfun{x}[m]{b})}{a} \equiv \subst{b}{a/x} } : { \tyapp{B}{a} }
+  }
+}
+
+
+\newcommand{\RULEpairprod}{
+  {
+    \mprset{ fraction ={===}}
+    \inferrule*[Right=$\otimes\!\! \splysep$]{ \isof<\Delta \splysep \isof.\pair{x}{y}:{\Natpair[x]{A}[m]{\tyapp{B}{x}}}
+      >.a:A }{  \isof<\Delta \splysep \isof.x:{A}[m] \splysep \isof.y:{\tyapp{B}{x}} >.a:A }
+  }
+}
+
+\newcommand{\RULEnatpairform}{
+  \inferrule*[Right=$\otimes$F]{
+    \isof[\Gamma]{A \isltyp} \\
+    \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}}]{\tyapp{B}{x} \isltyp} \\
+    \isof[\Gamma].m:{\Nat}
+  }{
+    \isof[\Gamma]{ \Natpair[x]{A}[m]{\tyapp{B}{x}} \isltyp }
+  }
+}
+
+\newcommand{\RULEnatpairintro}{
+  \inferrule*[Right=$\otimes$I]{
+    % \isof[\Gamma].m:{\Nat} \\
+    \isof<\Delta_0>.a:A \\
+    \isof<\Delta_1>.b:{\tyapp{B}{a}} 
+    }{ \isof<\expsply{\Delta_0}{m} \splysep \Delta_1 >.{\natpair{a}[m]{b}}:{\Natpair[x]{A}[m]{\tyapp{B}{x}}} }
+}
+
+\newcommand{\RULEnatpairelim}{
+  % \mprset{sep=.3em}
+  \inferrule*[Right=$\otimes$E]{ % , Left={$x , y \notin fv(\Delta_1)$}
+    % \isof[\Gamma].m:{\Nat} \\
+    % \isof[\Gamma \ctxtsep \isof.{z}:{\Pair[x]{\ltoi{A}}{\ltoi{\tyapp{B}{x}}}} ]{\tyapp{C}{z} \isltyp}\\
+    \isof<\Delta_0>.p:{\Natpair[x]{A}[m]{\tyapp{B}{x}}} \\
+    % \isof[\Gamma]{\Delta_1 \issply} \\
+    \isof<\Delta_1 \splysep \isof.x:{A}[m] \splysep \isof.y:{\tyapp{B}{x}} >.c:{C\pair{x}{y}}
+    }{ \isof<\Delta_0 \splysep \Delta_1 >.{\elimNatpair[x][y]{p}{c}}:{\tyapp{C}{p}} }
+}
+
+\newcommand{\RULEnatpaircomp}{
+  % \mprset{sep=.3em}
+  \inferrule*[Right=$\otimes\beta$]{ % , Left={$x , y \notin fv(\Delta_1)$}
+    \isof<\Delta \splysep \isof.x:{A}[m] \splysep \isof.y:{\tyapp{B}{x}} >.c:{C{\pair{x}{y}}}
+    }{ \isof<\Delta \splysep \isof.x:A[m] \splysep \isof.y:{\tyapp{B}{x}} >.{ \subst{(\elimNatpair[x][y]{p}{c})}{ \pair{x}{y} / p } \equiv c }:{C\pair{x}{y}} }
+}
+
+
+
+\newcommand{\RULEunivoform}{
+  \inferrule*[Right=$\Univo$F]{  }{ \isof[\Gamma]{\Univo \isityp} }
+}
+
+\newcommand{\RULEunivodecode}{
+  \inferrule*[Right=$\lino{\mathsf{El}}$]{ \isof[\Gamma].a:{\Univo} }{ \isof[\Gamma]{\Elo{a} \isltyp} }
+}
+
+\newcommand{\RULEunivofun}{
+  \inferrule*[Right=$\Univo\!\!\multimap$]{
+    \isof[\Gamma].a:{\Univo} \\
+    \isof[\Gamma \ctxtsep \isof.x:{\El{\dec{a}}} ].b:{\Univo} \\
+    \isof[\Gamma].m:\Nat
+  }{
+    \isof[\Gamma].{ \Natfun[x]{a}[m]{b} }:\Univo
+  }
+}
+
+
+
+
+
+\newcommand{\RULEfinsply}{
+  \inferrule*[Right=$\mathsf{fin}\sply$]{
+    \isof[\Gamma]{B \ \finltyp} \\
+    \isof[\Gamma \ctxtsep \isof.y:{\ltoi{B}} ]{ \Delta \issply }
+  }{
+    \isof[\Gamma]{ \finsply{y}{B}{\splyapp{\Delta}{y}} \issply }
+  }
+}
+
+
+\newcommand{\RULEWoform}{
+  \inferrule*[Right=$\lino{\mathcal{W}}$F]{ % Left=$\tyapp{B}{x}$\text{fin.},
+    \isof[\Gamma]{A \isltyp } \\
+    \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}} ]{\tyapp{B}{x}\ \finltyp }
+  }{
+    \isof[\Gamma]{\Wo[x]{A}{\tyapp{B}{x}} \isltyp} \phantom{\finsply{y}{B}{\splyapp{\Delta}{y}}}
+  }
+}
+
+\newcommand{\RULEWointro}{
+  % \text{With } \isof[\Gamma \ctxtsep
+  % \isof.y:{\ltoi{\tyapp{B}{a}}} ]{ \Delta_1 \issply } \text{ and the second
+  %   assumption in } \Gamma \ctxtsep \isof.y:{\ltoi{\tyapp{B}{a}}}:
+  \inferrule*[Right=$\lino{\mathcal{W}}$I]{
+    \isof<\Delta_0>.a:{A} \\
+    \isof[\Gamma \ctxtsep \isof.y:{\ltoi{\tyapp{B}{a}}} ]{ \Delta_1 \issply } \\
+    % \isof[\Gamma].f:{ \Fun{\ltoi{\tyapp{B}{a}}}{\W[x]{A}{\tyapp{B}{x} }} } \\
+    % \isof<?>.f:{ \Natfun{\tyapp{B}{a}}{\Wo[x]{A}{\tyapp{B}{x} }} }
+    % \isof[\Gamma \ctxtsep \isof.y:{\tyapp{B}{a}} ]{ \Delta_1 \sply } \\
+    \isof<\Delta_1>.{f(y)}:{\Wo[x]{A}{\tyapp{B}{x} }}
+  }{
+    \isof<\Delta_0 \splysep \finsply{y}{\tyapp{B}{a}}{\splyapp{\Delta_1}{y}} >.{\supo{a}{f}}:{\Wo[x]{A}{\tyapp{B}{x} }}
+  }
+}
+
+\newcommand{\RULEWoelim}{
+  \inferrule*[Right=$\!\!\lino{\mathcal{W}\!}$E]{
+    % \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}} \ctxtsep \isof.f:{
+    %   \Fun{\ltoi{\tyapp{B}{x}}}{ \W{\ltoi{A}}{\ltoi{B}} }} \ctxtsep \isof.g:{\Fun[y]{\ltoi{\tyapp{B}{x}}}{\ltoi{\tyapp{C}{\app{f}{y}}}}} ].c:{\ltoi{\tyapp{C}{\sup{x}{f}}}} \\
+    \isof<\Delta_0>.p:{\Wo[x]{A}{\tyapp{B}{x}} } \\
+    \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}} ]{\Delta_1 \issply} \\
+    % \isof<\expsply{\isof.y:{\tyapp{B}{x}}}{0}>.{g(y)}:{ \tyapp{C}{\app{f}{y} } } \\
+    \isof<\isof.{x}:{A} \splysep \splyapp{\Delta_1}{x}
+    \splysep \hspace{-.4em}\finsply{y}{\tyapp{B}{x}}{\hspace{-.6em}(\isof.{ \app{g}{y} }:{ \tyapp{C}{\app{f}{y}} })} >
+    .{c}: { \tyapp{C}{\sup{x}{f}} }
+  }{
+    \isof< \Delta_0 \splysep \elimW{ x \Delta . (\splyapp{\Delta_1}{x} \splysep
+      \hspace{-.4em}\finsply{y}{\tyapp{B}{x}}{\hspace{-.6em} \splyapp{\Delta}{y} }  )}{p} >.{\elimWo{c}{p}}:{\tyapp{C}{p}}
+  }
+
+  \text{where the third assumption is in } \Gamma \ctxtsep \isof.x:{\ltoi{A}}
+  \ctxtsep \isof.f:{\Fun{\ltoi{\tyapp{B}{x}}}{ \W{\ltoi{A}}{\ltoi{B}} }}
+  \ctxtsep \isof.g:{\Fun[y]{\ltoi{\tyapp{B}{x}}}{\ltoi{\tyapp{C}{\app{f}{y}}}}}.
+}
+
+\newcommand{\RULEWocomp}{
+  \inferrule*[Right=$\!\!\lino{\mathcal{W}\!}\beta$]{ % Right=$\!\!\!\!\!\lino{\mathcal{W}\!}\!\!\!\beta$
+    \isof<\Delta_0>.a:{A} \\
+    \isof[\Gamma \ctxtsep \isof.y:{\ltoi{\tyapp{B}{a}}}].{f_a(y)}:{\W{\ltoi{A}}{\ltoi{B}} }  \\
+    % \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}}]{ \Delta_1 \issply} \\
+    % \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}}].f:{ \Fun{\ltoi{\tyapp{B}{x}}}{ \W{\ltoi{A}}{\ltoi{B}} }} \\
+    \isof<\isof.{x}:{A} \splysep \Delta_1 % \splyapp{\Delta_1}{x}
+    \splysep \hspace{-.6em}\finsply{y}{\tyapp{B}{a}}{\hspace{-.6em}(\isof.{ \app{g}{y} }:{ \tyapp{C}{\app{f}{y}} })} >
+    .{c(x,f,g)}: { \tyapp{C}{\sup{x}{f}} }
+  }{
+     \Delta_0 \splysep \splyapp{\Delta_1}{a} \splysep
+      \hspace{-.8em}\finsply{y}{\tyapp{B}{a}}{\hspace{-.6em} \isof.{\elimW{c}{f_a(y)}}:{\tyapp{C}{f_a(y)}} } \Vdash
+      {
+      \elimWo{c}{\sup{a}{f_a}} \equiv c(a,{f_a},{y}.{\elimWo{c}{f_a(y)}})
+      }:{\tyapp{C}{\sup{a}{f_a}}}
+  }
+}
+
+    % \isof< \expsply{\Delta_0}{m} \splysep \splyapp{\Delta_1}{a} \splysep
+    %   \hspace{-.8em}\finsply{y}{\tyapp{B}{a}}{\hspace{-.6em} \isof.{\elimW{c}{\app{ff}{y}}}:{\tyapp{C}{\app{f}{y}}} }  >.{\elimWo{p}{h}}:{\tyapp{C}{p}}
+\newcommand{\RULEhomityp}{
+  \inferrule*[Right=Emb]{
+    \isof[\Gamma].{\Delta_0}:{\sply} \\
+    \isof[\Gamma].{\Delta_1}:{\sply}
+  }{ \isof[\Gamma]{\morph{\Delta_0}{\Delta_1} \isityp} }
+}
+
+% term supplies: any host term of the type underlying a linear type is a
+% supply.  Subsumes \RULEvarsply (take t = x).
+\newcommand{\RULEtermsply}{
+  \inferrule*[Right=$({:})\sply$]{
+    \isof[\Gamma]{A \isltyp} \\
+    \isof[\Gamma].a:{\ltoi{A}}
+  }{ \isof[\Gamma]{\isof.a:A \issply} }
+}
+
+
+\newcommand{\RULEinthomsply}{
+  \inferrule*[Right=$\inthom{\!\!}{\!\!\!}\sply$]{
+    \isof[\Gamma]{\Delta_0 \issply } \\
+    \isof[\Gamma]{\Delta_1 \issply }
+  }{ \isof[\Gamma]{\inthom{\Delta_0}{\Delta_1} \issply} }
+}
+
+\newcommand{\RULEforallsply}{
+  \inferrule*[Right=$\forall\sply$]{
+    \isof[\Gamma \ctxtsep \isof.x:A]{\Delta \issply }
+  }{ \isof[\Gamma]{\forallsp[x]{A}{\Delta} \issply} }
+}
+
+% --- morphism formers (the embedded SMC combinators) -----------------------
+
+\newcommand{\RULEidmor}{
+  \inferrule*[Right=$\idmorphism$]{
+    \isof[\Gamma]{\Delta \issply}
+  }{ \isof[\Gamma].{\idmorphism[\Delta]}:{\morph{\Delta}{\Delta}} }
+}
+
+\newcommand{\RULEcompmor}{
+  \inferrule*[Right=$\circ$]{
+    \isof[\Gamma].\delta_0:{\morph{\Delta_0}{\Delta_1}} \\
+    \isof[\Gamma].\delta_1:{\morph{\Delta_1}{\Delta_2}}
+  }{ \isof[\Gamma].{\compm{\delta_1}{\delta_0}}:{\morph{\Delta_0}{\Delta_2}} }
+}
+
+% join of morphisms = functorial action of _;_ (we overload \splysep)
+\newcommand{\RULEjoinmor}{
+  \inferrule*[Right=$\splysep$]{
+    \isof[\Gamma].\delta_0:{\morph{\Delta_0}{\Delta_0'}} \\
+    \isof[\Gamma].\delta_1:{\morph{\Delta_1}{\Delta_1'}}
+  }{ \isof[\Gamma].{\delta_0 \splysep \delta_1}:
+     {\morph{\Delta_0 \splysep \Delta_1}{\Delta_0' \splysep \Delta_1'}} }
+}
+
+\newcommand{\RULEsymmor}{
+  \inferrule*[Right=$\symm$]{
+    \isof[\Gamma]{\Delta_0 \issply} \\
+    \isof[\Gamma]{\Delta_1 \issply}
+  }{ \isof[\Gamma].{\symm[\Delta_0,\Delta_1]}:
+     {\morph{\Delta_0 \splysep \Delta_1}{\Delta_1 \splysep \Delta_0}} }
+}
+
+\newcommand{\RULEassocmor}{
+  \inferrule*[Right=$\assocm^{\pm}$]{
+    \isof[\Gamma]{\Delta_0, \Delta_1, \Delta_2 \issply}
+  }{ \isof[\Gamma].{\assocm}:
+     {\morph{\Delta_0 \splysep (\Delta_1 \splysep \Delta_2)}{(\Delta_0 \splysep \Delta_1) \splysep \Delta_2}} : \invm{\assocm} }
+}
+
+\newcommand{\RULEunitmor}{
+  \inferrule*[Right={$\unitrm^{\pm}$}]{
+    \isof[\Gamma]{\Delta \issply}
+  }{ \isof[\Gamma].{\unitrm[\Delta]}:{\morph{\Delta \splysep \di}{\Delta} : \invm{\unitrm[\Delta]}} }
+}
+
+\newcommand{\RULEcurrymor}{
+  \inferrule*[Right={$\currym$}]{
+    \isof[\Gamma].{\delta}:{ \morph{(\Delta_0 \splysep \Delta_1)}{\Delta_2} }
+  }{
+  \isof[\Gamma].{\currym[\delta]}:{\morph{\Delta_0}{\inthom{\Delta_1}{\Delta_2}}}
+  }
+}
+
+\newcommand{\RULEuncurrymor}{
+  \inferrule*[Right={$\uncurrym$}]{
+  \isof[\Gamma].{\delta}:{\morph{\Delta_0}{\inthom{\Delta_1}{\Delta_2}}}
+  }{
+    \isof[\Gamma].{\uncurrym[\delta]}:{ \morph{(\Delta_0 \splysep \Delta_1)}{\Delta_2} }
+  }
+}
+
+    %         → ((x : A ．) → Δ ⇒ x ∶ A) → (Δ ⇒ Λ (A ．) (ltypsp A))
+    % free : {Δ : sply ℓ} {A : ltyp ℓ}
+    %   → (Δ ⇒ Λ (A ．) (ltypsp A)) → ((x : A ．) → Δ ⇒ x ∶ A)
+
+% {(A , Θ) : Σ⟨ A ∶ ityp ℓ ⟩ (A → sply ℓ)}
+%       → ((x : A) → Δ ⇒ Θ x) → (Δ ⇒ Λ A Θ)
+
+\newcommand{\RULEbindmor}{
+  \inferrule*[Right={$\bindm$}]{
+    % \isof[\Gamma]{A \isltyp} \\
+    % \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}} ]{\Delta_A \issply} \\
+    \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}} ].{\delta}:{ \morph{\Delta}{\Delta_A} }
+  }{
+  \isof[\Gamma].{\bindm[\delta]}:{\morph{\Delta}{ \forallsp[x]{\ltoi{A}}{\Delta_A} }}
+  }
+}
+\newcommand{\RULEfreemor}{
+  \inferrule*[Right={$\freem$}]{
+    % \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}} ]{\Delta_A \issply} \\
+  \isof[\Gamma].{\delta}:{\morph{\Delta}{ \forallsp[x]{\ltoi{A}}{\Delta_A} }}
+  }{
+    \isof[\Gamma \ctxtsep \isof.x:{\ltoi{A}} ].{\freem[\delta]}:{ \morph{\Delta}{\Delta_A} }
+  }
+}
+
+
+% --- structural rules of the linear theory ---------------------------------
+
+% identity: subsumes \RULElvar (t = x) and, with Sb, \RULElvarsubst
+\newcommand{\RULElid}{
+  \inferrule*[Right=$\lino{\textsc{Id}}$]{
+    \isof[\Gamma]{A \isltyp} \\
+    \isof[\Gamma].a:{\ltoi{A}}
+  }{ \isof<\isof.a:A>.a:A }
+}
+
+\newcommand{\RULEcoerce}{
+  \inferrule*[Right=Coerce]{
+    \isof<\Delta_1>.a:A \\
+    \isof[\Gamma].\delta:{\morph{\Delta_0}{\Delta_1}}
+  }{ \isof<\Delta_0>.a:A }
+}
+
+% conversion: one rule per position of the judgment \Delta \Vdash a : A
+\newcommand{\RULEconvsply}{
+  \inferrule*[Right=C$_\sply$]{
+    \isof<\Delta>.a:A \\
+    \isof[\Gamma].{\Delta \equiv \Delta'}:{\sply}
+  }{ \isof<\Delta'>.a:A }
+}
+
+\newcommand{\RULEconvltyp}{
+  \inferrule*[Right=Conv$_\ltyp$]{
+    \isof<\Delta>.a:A \\
+    \isof[\Gamma]{A \equiv A' \isltyp}
+  }{ \isof<\Delta>.a:A' }
+}
+
+\newcommand{\RULEconvcarrier}{
+  \inferrule*[Right=Conv$_\bullet$]{
+    \isof<\Delta>.a:A \\
+    \isof[\Gamma].{a \equiv a'}:{\ltoi{A}}
+  }{ \isof<\Delta>.{a'}:A }
+}
+
+% cut: composition with an elaborated witness; see the discussion after fig:linearstructure for why
+% this is primitive rather than admissible
+\newcommand{\RULEcut}{
+  \inferrule*[Right=Cut]{
+    \isof<\Delta_1>.a:A \\
+    \isof<\Delta_0 \splysep \isof.a:A[m]>.b:B
+  }{ \isof<\Delta_0 \splysep \expsply{\Delta_1}{m}>.b:B }
+}

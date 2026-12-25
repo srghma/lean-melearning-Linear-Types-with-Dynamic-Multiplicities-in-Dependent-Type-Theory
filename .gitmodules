@@ -1,0 +1,6 @@
+[submodule "01 - Linear Types with Dynamic Multiplicities in Dependent Type Theory (Functional Pearl) (Maximilian Doré, 2025)/dynltt"]
+	path = 01 - Linear Types with Dynamic Multiplicities in Dependent Type Theory (Functional Pearl) (Maximilian Doré, 2025)/dynltt
+	url = https://github.com/maxdore/dynltt
+[submodule "02 - Dependent Multiplicities in Dependent Linear Type Theory (Maximilian Doré, 2027)/dltt"]
+	path = 02 - Dependent Multiplicities in Dependent Linear Type Theory (Maximilian Doré, 2027)/dltt
+	url = https://github.com/maxdore/dltt

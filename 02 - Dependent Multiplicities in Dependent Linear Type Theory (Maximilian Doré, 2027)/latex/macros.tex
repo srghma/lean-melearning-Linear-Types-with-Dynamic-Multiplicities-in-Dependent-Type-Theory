@@ -1,0 +1,386 @@
+\usepackage{AgdaLogo}
+
+\newcommand{\artefact}[2]{
+  % \!\href{file:///Users/maxore/Documents/notes/26_10_popl_dltt/html/DLTT.#1.html\##2}{\faCog}
+  \!\href{https://maxdore.github.io/popldltt/html/DLTT.#1.html\##2}{\footnotesize
+    \agdalogo} }
+
+
+\newcommand{\mdef}{:=}
+
+\newcommand{\ctxt}{\mathsf{ctxt}}
+\newcommand{\sply}{\mathsf{sply}}
+\renewcommand{\prod}{\mathsf{prod}}
+\newcommand{\gtyp}{\mathsf{gtyp}}
+\newcommand{\ityp}{\mathsf{type}}
+\newcommand{\ltyp}{\mathsf{ltyp}}
+\newcommand{\isctxt}{\ \mathsf{ctxt}}
+\newcommand{\issply}{\ \mathsf{sply}}
+\newcommand{\isgtyp}{\ \mathsf{gtyp}}
+\newcommand{\isityp}{\ \ityp}
+\newcommand{\isltyp}{\ \mathsf{ltyp}}
+\newcommand{\ltoi}[1]{{#1}^{\text{\large\textbullet}}}
+
+\newcommand{\finltyp}{\mathsf{ltyp}_\mathsf{fin}}
+
+\newcommand{\lino}[1]{{#1}^\circ}
+% \newcommand{\lino}[1]{\mathbb{#1}}
+
+
+\newcommand{\ctxtsep}{\mathrel{,}}
+\newcommand{\splysep}{\mathrel{;}}
+\newcommand{\di}{\diamond}
+
+\newcommand{\finsply}[3]{%
+  \mathop{\mathchoice{\textstyle\bigotimes}{\bigotimes}{\bigotimes}{\bigotimes}}_{\isof.{#1}:{#2}}{#3}%
+}
+
+\newcommand{\subst}[2]{{#1} [ {#2} ]}
+% \newcommand{\subst}[2]{{#1} \langle {#2} \rangle}
+
+
+\NewDocumentCommand \isof { o d<> d.: m o } {%
+  \IfNoValueF{#1}{%
+    #1 \vdash%
+  }%
+  \IfNoValueF{#2}{%
+    #2 \Vdash%
+  }%
+  \IfNoValueTF{#3}{
+      \IfNoValueTF{#5}{
+        {#4}
+      }{
+        {#4} \mathrel{\hat{}} {#5}
+      }
+  }{%
+      \IfNoValueTF{#5}{
+        {#3} : {#4}%
+      }{
+        % ({#3} : {#4}) \mathrel{\hat{}} {#5}
+        ({#3} : {#4}) \mathrel{\hat{}} {#5}
+      }
+  }
+}%
+
+
+% \newcommand{\tyapp}[2]{{#1}~{#2}}
+\newcommand{\tyapp}[2]{{#1}({#2})}
+
+\newcommand{\splyapp}[2]{{#1}({#2})}
+
+
+
+
+
+\newcommand{\Eq}[3]{\mathsf{Id}_{#1}({#2},{#3})}
+
+\newcommand{\Nat}{\mathbf{Nat}}
+\newcommand{\zero}{\mathsf{zero}}
+\renewcommand{\succ}[1]{\mathsf{succ}~{#1}}
+\newcommand{\elimNat}[3]{\mathsf{elim}{\Nat}({#1},{#2},{#3})} % TODO N
+                                % to bottom and remove motive from term?
+
+\newcommand{\Empty}{\mathbf{0}}
+\newcommand{\Emptyo}{\lino{\Empty}}
+
+\newcommand{\elimEmptyo}[1]{\mathsf{absurd}({#1})}
+
+
+\newcommand{\Unit}{\mathbf{1}}
+\renewcommand{\tt}{\star}
+\newcommand{\elimUnit}[2]{\mathsf{let}~\tt={#1}~\mathsf{in}~{#2}}
+% \newcommand{\elimUnit}[2]{\mathsf{elim}\Unit({#1},{#2})}
+% \newcommand{\Unit}{\mathsf{Unit}}
+% \renewcommand{\tt}{\mathsf{tt}}
+
+\newcommand{\Bool}{\mathbf{2}}
+\newcommand{\true}{\mathsf{true}}
+\newcommand{\false}{\mathsf{false}}
+\newcommand{\elimBool}[3]{\mathsf{if}~{#1}~\mathsf{then}~{#2}~\mathsf{else}~{#3}}
+
+\newcommand{\Unito}{\lino{\Unit}}
+\newcommand{\tto}{\tt}
+\newcommand{\elimUnito}[2]{\mathsf{let}~\tt={#1}~\mathsf{in}~{#2}}
+
+
+\newcommand{\Nato}{\lino{\Nat}}
+\newcommand{\Boolo}{\lino{\Bool}}
+\newcommand{\trueo}{\mathsf{true}}
+\newcommand{\falseo}{\mathsf{false}}
+\newcommand{\elimBoolo}[3]{\mathsf{if}~{#1}~\mathsf{then}~{#2}~\mathsf{else}~{#3}}
+
+\newcommand{\Univ}{\mathcal{U}}
+\newcommand{\El}[1]{\mathsf{El}({#1})}
+\newcommand{\Univo}{\lino{\mathcal{U}}}
+\newcommand{\Elo}[1]{\lino{\mathsf{El}}({#1})}
+
+\newcommand{\Woname}{\lino{\mathcal{W}}}
+
+\newcommand{\booltonat}[1]{|{#1}|}
+
+\newcommand{\Maybe}[1]{\mathsf{Maybe}~{#1}}
+\newcommand{\Maybeo}[1]{\lino{\mathsf{Maybe}}~{#1}}
+
+\newcommand{\List}[1]{\mathsf{List}~{#1}}
+\newcommand{\Listo}[1]{\lino{\mathsf{List}}~{#1}}
+\newcommand{\Listofrac}[2]{\lino{\mathsf{List}}~{#1}~/~{#2}}
+\newcommand{\nil}[1]{\mathsf{nil}}
+\newcommand{\cons}[2]{\mathsf{cons}({#1},{#2}) }
+\newcommand{\elimList}[3]{\mathsf{elim\mathbf{List}}({#1},{#2},{#3}) }
+
+
+% \newcommand{\BTree}[1]{\mathsf{BTree}~{#1}}
+% \newcommand{\leaf}[1]{\mathsf{leaf}~{#1}}
+% \newcommand{\treenode}[2]{\mathsf{node}~{#1}~{#2} }
+
+
+\NewDocumentCommand \Fun {o m m}{
+    \IfNoValueTF{#1}{
+        {#2} \to {#3}
+  }{%
+        (\isof.{#1}:{#2}) \to {#3}
+    }%
+}
+
+\newcommand{\fun}[2]{\lambda {#1} . {#2}}
+\newcommand{\app}[2]{{#1}~{#2}}
+
+
+\NewDocumentCommand \Pair {o m m}{
+  \IfNoValueTF{#1}{
+    {#2} \times {#3}
+  }{%
+    (\isof.{#1}:{#2}) \times {#3}
+  }%
+}
+\newcommand{\pair}[2]{({#1}\mathrel{,}{#2})}
+
+
+\NewDocumentCommand \elimPair {o o m m}{
+    \IfNoValueTF{#1}{
+        % \mathsf{elim}_{\times}({#3} , {#4})
+        \mathsf{let}~\pair{???}{???}=#3~\mathsf{in}~#4
+  }{%
+        \mathsf{let}~(#1,#2)=#3~\mathsf{in}~#4
+    }%
+}
+
+
+
+\NewDocumentCommand \W {o m m}{
+  \IfNoValueTF{#1}{
+    \mathcal{W}\ {#2}\ {#3}
+  }{%
+    \mathcal{W}(\isof.{#1}:{#2})\ {#3}
+  }%
+}
+\renewcommand{\sup}[2]{\mathsf{sup}({#1},{#2})}
+% \newcommand{\elimW}[2]{\mathsf{elim_{\mathcal{W}}}({#1},{#2})} % TODO ALLOW MOTIVE?
+\newcommand{\elimW}[2]{\mathsf{rec}({#1},{#2})} % TODO ALLOW MOTIVE?
+
+
+
+
+
+
+
+% \newcommand{\expsply}[2]{{#1} \cdot {#2}}
+\newcommand{\expsply}[2]{{#1} \mathrel{\hat{}} {\underline{}{#2}}}
+
+\NewDocumentCommand \Natfun {o m o m}{
+    \IfNoValueTF{#1}{
+        \IfNoValueTF{#3}{
+          {#2} \multimap {#4}
+        }{
+          {#2} \mathrel{\hat{}} {#3} \multimap {#4}
+        }
+  }{%
+        \IfNoValueTF{#3}{
+          (\isof.{#1}:{#2}) \multimap {#4}
+        }{
+          (\isof.{#1}:{#2}) \mathrel{\hat{}} {#3} \multimap {#4}
+        }
+    }%
+}
+
+\NewDocumentCommand \natfun {m o m}{
+  \lambda
+  \IfNoValueTF{#2}{
+    {#1} . {#3}
+  }{%
+    % {#1} \mathrel{\hat{}} {#2} . {#3}
+    {#1} . {#3}
+  }%
+}
+
+\newcommand{\natapp}[2]{{#1}~{#2}}
+
+\NewDocumentCommand \Bangfun {o m m}{
+    \IfNoValueTF{#1}{
+      ! {#2} \multimap {#3}
+    }{%
+      !(\isof.{#1}:{#2}) \multimap {#3}
+    }%
+}
+
+\NewDocumentCommand \bangfun {m m}{
+  \lambda
+    ! {#1} . {#2}
+}
+
+
+\NewDocumentCommand \Natpair {o m o m}{
+  \IfNoValueTF{#1}{
+    \IfNoValueTF{#3}{
+      {#2} \otimes {#4}
+    }{
+      {#2} \mathrel{\hat{}} {#3} \otimes {#4}
+    }
+  }{%
+    \IfNoValueTF{#3}{
+      (\isof.{#1}:{#2}) \otimes {#4}
+    }{
+      (\isof.{#1}:{#2}) \mathrel{\hat{}} {#3} \otimes {#4}
+    }
+  }%
+}
+\NewDocumentCommand \natpair {m o m}{
+  \IfNoValueTF{#2}{
+    ({#1} \mathrel{,} {#3})
+  }{%
+    % ({#1} \mathrel{\hat{}} {#2} \mathrel{,} {#3})
+    ({#1} \mathrel{,} {#3})
+  }%
+}
+
+
+
+\NewDocumentCommand \elimNatpair {o o m m}{ % TODO
+    \IfNoValueTF{#1}{
+        % \mathsf{elim}_{\times}({#3} , {#4})
+      TODO
+  }{%
+        \mathsf{let}~(#1,#2)=#3~\mathsf{in}~#4
+    }%
+}
+
+
+\NewDocumentCommand \Bangpair {o m m}{
+    \IfNoValueTF{#1}{
+      ! {#2} \otimes {#3}
+    }{%
+      !(\isof.{#1}:{#2}) \otimes {#3}
+    }%
+}
+
+
+\NewDocumentCommand \Wo {o m m o}{
+  \IfNoValueTF{#1}{
+    \IfNoValueTF{#4}{
+      \Woname\ {#2}\ {#3}
+    }{%
+      \Woname {#2}\ {#3} / {#4}
+    }%
+  }{%
+    \IfNoValueTF{#4}{
+      \Woname(\isof.{#1}:{#2})\ {#3}
+    }{%
+      \Woname (\isof.{#1}:{#2})\ {#3}~/~{#4}
+    }%
+  }%
+}
+
+\NewDocumentCommand \supo {m o m}{
+  \IfNoValueTF{#2}{
+    \mathsf{sup}({#1},{#3})
+  }{%
+    \mathsf{sup}(\expsply{#1}{#2},{#3})
+  }%
+}
+
+% \newcommand{\elimWo}[2]{\mathsf{elim}_{\lino{\mathcal{W}}}({#1},{#2})}
+\newcommand{\elimWo}[2]{\mathsf{rec}({#1},{#2})}
+
+
+% QTT translation
+\NewDocumentCommand \DLTT {o}{
+  \IfNoValueTF{#1}{
+    \ensuremath{\mathsf{DLTT}}
+  }{%
+    \ensuremath{\mathsf{DLTT}_{#1}}
+  }%
+}
+
+\NewDocumentCommand \QTT {o}{
+  \IfNoValueTF{#1}{
+    \ensuremath{\mathsf{QTT}}
+  }{%
+    \ensuremath{\mathsf{QTT}_{#1}}
+  }%
+}
+\newcommand{\qtttrans}[1]{\lceil {#1} \rceil}
+
+
+% Semantics
+\newcommand{\extend}[2]{{#1}.{#2}}
+\newcommand{\extendsubst}[2]{{#1}.{#2}}
+\DeclareDocumentCommand \p { o } { \mathbf{p}\IfNoValueF{#1}{_{#1}} }
+\DeclareDocumentCommand \q { o } { \mathbf{q}\IfNoValueF{#1}{_{#1}} }
+\newcommand{\wksubst}[1]{\subst{#1}{\p}}
+
+\newcommand{\catfont}[1]{{\mathbf{#1}}}
+\newcommand{\modelfont}[1]{{\mathcal #1}}
+% \newcommand{\terminal}{\mathbf{1}}
+\newcommand{\terminal}{\square}
+\newcommand{\objof}{:}
+\newcommand{\ob}[1]{\mathit{ob}({#1})}
+\NewDocumentCommand{\idmorphism}{o}{\IfNoValueTF{#1}{\mathsf{id}}{\mathsf{id}_{#1}}}
+\renewcommand{\hom}[3]{\mathit{hom}_{#1}({#2},{#3}) }
+\renewcommand{\over}[2]{{#1}_{/{#2}} }
+\newcommand{\catelem}[2]{\int_{#1} {{#2}} }
+\newcommand{\op}[1]{{#1}^{\mathit{op}}}
+% \newcommand{\yoneda}[1]{\catfont{y}({#1})}
+\newcommand{\psh}[1]{\catfont{Psh}({#1})}
+\renewcommand{\over}[2]{{#1}_{/{#2}} }
+
+\newcommand{\Cx}{\modelfont{Cx}}
+\NewDocumentCommand{\Ty}{o}{\modelfont{T}\!y\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand{\ATy}{o}{\modelfont{T}\!y_{\modelfont{G}}\IfNoValueTF{#1}{}{(#1)}}
+\NewDocumentCommand{\Tm}{o o}{\modelfont{T}\!m\IfNoValueTF{#1}{}{(#1,#2)}}
+\NewDocumentCommand{\ATm}{o}{\modelfont{T}\!m_{\modelfont{G}}\IfNoValueTF{#1}{}{(#1)}}
+\newcommand{\tmprod}{\otimes}
+\NewDocumentCommand{\Sp}{o}{\modelfont{Sp}\IfNoValueTF{#1}{}{(#1)}}
+
+\newcommand{\scott}[1]{[\![{#1}]\!]}
+
+
+% \newcommand{\agf}[1]{\AgdaFunction{#1}}
+
+% hom type between supplies
+\providecommand{\morph}[2]{{#1} \Rightarrow {#2}}
+% composition of morphisms
+\providecommand{\compm}[2]{{#1} \circ {#2}}
+% term supply (t : A), parenthesised
+\providecommand{\tsply}[2]{(\isof.{#1}:{#2})}
+% host-level decoding of the linear universe, cf. def:underlying
+\providecommand{\inthom}[2]{[~{#1}~,~{#2}~]}
+
+\NewDocumentCommand \forallsp {o m m}{
+  \IfNoValueTF{#1}{
+    \forall_{#2}~{#3}
+  }{%
+    \forall ({#1} : {#2})~{#3}
+  }%
+}
+
+\providecommand{\dec}[1]{\underline{#1}}
+% structural morphisms: symmetry, associator, unitors (with optional subscript)
+\ProvideDocumentCommand{\symm}{o}{\sigma\IfNoValueF{#1}{_{#1}}}
+\ProvideDocumentCommand{\assocm}{o}{\alpha\IfNoValueF{#1}{_{#1}}}
+% \ProvideDocumentCommand{\unitlm}{o}{\mathsf{ul}\IfNoValueF{#1}{_{#1}}}
+\ProvideDocumentCommand{\unitrm}{o}{\epsilon\IfNoValueF{#1}{_{#1}}}
+\providecommand{\invm}[1]{{#1}^{-1}}
+\ProvideDocumentCommand{\currym}{o}{\kappa\IfNoValueF{#1}{_{#1}}}
+\ProvideDocumentCommand{\uncurrym}{o}{\invm{\kappa}\IfNoValueF{#1}{_{#1}}}
+\ProvideDocumentCommand{\bindm}{o}{\rho\IfNoValueF{#1}{_{#1}}}
+\ProvideDocumentCommand{\freem}{o}{\invm{\rho}\IfNoValueF{#1}{_{#1}}}
